@@ -1,0 +1,59 @@
+<view class="container practice">
+  <view class="title">{{title}}</view><view class="muted intro">选好牌面，再说说这一手怎么胡。</view>
+  <view class="card tile-card">
+    <view class="section-title">选牌</view>
+    <view class="muted">万、筒、条各一排；碰杠从下方已选手牌转入。</view>
+    <view wx:if="{{isLuzhou}}" class="ghost-setting"><text>本桌鬼牌总数</text><picker range="{{ghostCounts}}" value="{{ghostIndex}}" bindchange="changeGhostLimit"><view class="ghost-value">{{ghostLimit}} 鬼　⌄</view></picker></view>
+    <view wx:if="{{isLuzhou}}" class="muted">红中为鬼，可代替数牌；开局不定缺，胡牌须缺一门。</view>
+    <view class="tiles palette"><button wx:for="{{palette}}" wx:key="id" class="tile suit-{{item.suit}}" data-id="{{item.id}}" bindtap="addTile" aria-label="录入{{item.label}}">{{item.label}}</button></view>
+  </view>
+  <view class="card tile-card">
+    <view class="section-title">手牌 <text class="count">{{count}} / {{target}}</text></view><view class="muted">包含胡牌张。点一张牌，再选碰、杠或移除。</view>
+    <view class="tiles selected"><button wx:for="{{selected}}" wx:key="index" class="tile chosen {{item.focused ? 'focused' : ''}}" data-index="{{item.index}}" bindtap="selectTile" aria-label="选中{{item.label}}">{{item.label}}</button></view>
+    <view wx:if="{{selectedIndex >= 0}}" class="tile-actions"><view class="muted">已选 {{focusedLabel}}</view><view wx:if="{{isLuzhou}}" class="ghost-meld-controls"><picker range="{{meldGhostOptions}}" value="{{meldGhosts}}" bindchange="changeMeldGhosts"><view class="ghost-value">此次碰杠用 {{meldGhosts}} 张鬼　⌄</view></picker><picker wx:if="{{focusedLabel === '红中'}}" range="{{ghostTargets}}" value="{{ghostTargetIndex}}" bindchange="changeGhostTarget"><view class="ghost-value">鬼代替 {{ghostTargets[ghostTargetIndex]}}　⌄</view></picker><view class="muted">用鬼碰杠时先选用鬼数量；选中红中时可指定代替牌。</view></view><view class="chips"><button class="chip" data-type="pong" bindtap="makeMeld">碰 · 转入3张</button><button class="chip" data-type="kong" bindtap="makeMeld">杠 · 转入4张</button><button class="chip remove-chip" bindtap="removeFocused">移除这张</button></view></view>
+    <view wx:if="{{count > target}}" class="validation-hint">手牌多出{{count - target}}张，请移除多余牌。</view>
+    <button class="clear-button" bindtap="clear">清空牌面</button>
+  </view>
+  <view class="card tile-card exposed">
+    <view class="section-title">明牌 · 碰杠 <text class="count">{{melds.length}}组</text></view>
+    <view wx:if="{{!melds.length}}" class="empty-meld"><view>还没有碰杠</view><view>在手牌中点选同牌，转入这里。</view></view>
+    <view class="meld-list"><button wx:for="{{melds}}" wx:key="tile" class="meld-group" data-index="{{index}}" bindtap="restoreMeld"><view class="meld-title">{{item.name}} <text>点此退回手牌</text><text wx:if="{{isLuzhou}}">{{item.label}} · {{item.ghosts}}鬼</text></view><view class="meld-tiles"><text wx:for="{{item.tiles}}" wx:for-item="tile" wx:key="slot" class="mini-tile">{{tile.label}}</text></view></button></view>
+    <view wx:if="{{melds.length}}" class="muted">杠后需补牌。退回完整杠牌时可能多出一张，请手动移除补牌。</view>
+  </view>
+  <view class="card">
+    <view class="section-title">胡牌经过</view>
+    <view class="choice-label">胡牌方式</view><view class="chips"><button wx:for="{{winTypes}}" wx:key="*this" class="chip {{winIndex === index ? 'active' : ''}}" data-key="winIndex" data-value="{{index}}" bindtap="choose">{{item}}</button></view>
+    <view class="choice-label">开局</view><view class="chips"><button wx:for="{{openings}}" wx:key="*this" class="chip {{openingIndex === index ? 'active' : ''}}" data-key="openingIndex" data-value="{{index}}" bindtap="choose">{{item}}</button></view>
+    <view class="choice-label">杠后情况</view><view class="chips"><button wx:for="{{finishes}}" wx:key="*this" class="chip {{finishIndex === index ? 'active' : ''}}" data-key="finishIndex" data-value="{{index}}" bindtap="choose">{{item}}</button></view>
+    <view class="choice-label">其他经过 · 可多选</view><view class="chips"><button wx:if="{{!isLuzhou}}" class="chip {{sea ? 'active' : ''}}" data-key="sea" bindtap="toggleEvent">海底</button><button class="chip {{declaredReady ? 'active' : ''}}" data-key="declaredReady" bindtap="toggleEvent">报叫</button></view>
+    <view class="muted event-help">天胡：庄家起手即胡。地胡：闲家起手听牌，首轮自摸。{{isLuzhou ? '' : '海底：最后一张摸牌或该牌打出后胡。'}}报叫：开局宣布听牌后不改变手牌。按实际经过点选。</view>
+  </view>
+  <view class="card">
+    <view class="section-title">计分设置</view><view class="number-grid"><label wx:if="{{!isLuzhou}}"><text>底分</text><input type="digit" value="{{base}}" bindinput="changeBase" maxlength="10" /></label><view class="cap-field"><text>{{isLuzhou ? '封顶分值' : '封顶番数'}}</text><picker range="{{isLuzhou ? capLabels : caps}}" value="{{capIndex}}" bindchange="changeCap"><view class="cap-value">{{isLuzhou ? capLabels[capIndex] : cap + ' 番'}}　⌄</view></picker></view></view>
+    <view wx:if="{{!isLuzhou}}" class="muted">自摸默认加1番（翻倍），总番含自摸及特殊加番，最多计至所选封顶。天地胡固定5番，不再加自摸番。</view>
+    <view wx:if="{{isLuzhou}}" class="opening-setting"><text>天地胡番数</text><picker range="{{openingFans}}" value="{{openingFanIndex}}" bindchange="changeOpeningFan"><view class="ghost-value">{{openingFans[openingFanIndex]}}　⌄</view></picker></view>
+    <view wx:if="{{isLuzhou}}" class="muted event-help">0番平胡2分；1番5分，之后每番翻倍。自摸、无鬼各加1番，杠上花加1番，总分封顶。80分及以上封顶时至少1番起胡，可由无鬼、自摸或闺等加番满足。天地胡按所选番数单独计分，再按封顶截断。</view>
+    <button class="rules-toggle" bindtap="toggleRules">{{rulesExpanded ? '收起参考番表' : '查看参考番表与来源'}}　{{rulesExpanded ? '−' : '+'}}</button>
+    <view wx:if="{{rulesExpanded}}"><view wx:if="{{!isLuzhou}}" class="muted">0番＝1倍，番数相加、倍数相乘。参考场规，不同牌桌可能有差异。</view><view wx:if="{{isLuzhou}}" class="muted">平胡2分、1番5分、2番10分、3番20分、4番40分、5番80分、6番160分。无鬼按整手与全部碰杠均无红中判断，加1番；网上有不同口径，本页采用本桌参考规则。</view><view class="rule-table"><view wx:for="{{ruleFields}}" wx:key="key" class="rule-row"><text>{{item.name}}</text><text>{{item.value}}{{item.value === '封顶' ? '' : ' 番'}}</text></view></view><view class="muted">基础牌型取最高候选；清一色与未包含的根另加。龙七对已含1根。{{isLuzhou ? '' : '金钩钓须4组碰杠，'}}将对为全2/5/8的对对胡，带幺九须每组面子与将均带1或9。</view><view wx:if="{{isLuzhou}}" class="muted">闺即根，鬼凑出的第四张也计入；鬼代替后同牌最多4张。清一色、幺九、将对等按代替后的牌面判定。同一手有多种代替方式时取最高番。</view><button wx:for="{{sources}}" wx:key="url" class="source-link" data-index="{{index}}" bindtap="copySource">{{item.title}} · 复制链接</button></view>
+  </view>
+  <button class="primary calculate" bindtap="calculate">算一算这手牌</button>
+  <view wx:if="{{result}}" class="card result">
+    <view>{{result}}</view>
+    <view wx:if="{{scoring}}">
+      <view class="equation-label">{{isLuzhou ? (scoring.fan === 0 ? '平胡固定2分' : '5 × 2的（番数−1）次方') : '底分 × 2的番数次方'}}</view>
+      <view wx:if="{{formulaVisible}}" class="equation heat-{{scoring.fan}}" role="text" aria-label="{{scoring.formulaBase}}乘2的{{scoring.exponent}}次方等于{{scoring.points}}分">
+        <text class="formula-base">{{scoring.formulaBase}}</text><text wx:if="{{!isLuzhou || scoring.fan > 0}}" class="operator">×</text><view wx:if="{{!isLuzhou || scoring.fan > 0}}" class="power"><text>2</text><text class="exponent {{scoring.fanClass}}" style="color: {{scoring.color}}">{{scoring.exponent}}</text></view>
+      </view>
+      <view wx:if="{{formulaVisible}}" class="score-answer"><text class="operator equals">＝</text><text class="formula-value {{scoring.fanClass}}" style="color: {{scoring.color}}">{{scoring.points}}</text><text class="points-unit">分</text></view>
+      <view wx:if="{{!isLuzhou || scoring.fan > 0}}" class="muted equation-caption">{{scoring.formulaBase}} 乘 2 的 {{scoring.exponent}} 次方 ＝ {{scoring.points}} 分</view>
+      <view class="fan-summary">{{scoring.rawFan}} 番 → {{scoring.fan}} 番 <text>{{scoring.rawFan > scoring.fan ? '已达封顶' : '当前计分'}}</text> · {{scoring.capLabel}}封顶</view>
+      <view class="section-title breakdown-title">这手牌的组成</view>
+      <view wx:for="{{scoring.lines}}" wx:key="key" class="score-line tone-{{item.tone}}"><view class="role-name">{{item.label}}</view><view class="role-value"><text>{{item.fan}} 番</text><text wx:if="{{!isLuzhou}}" class="role-factor">×{{item.factor}}</text></view></view>
+      <view wx:if="{{!isLuzhou}}" class="muted">龙七对3番对应×8倍，清一色2番对应×4倍；各项倍数相乘后再按封顶计算。</view>
+      <view wx:if="{{isLuzhou}}" class="muted">先合计番数，再查2、5、10、20…分值表并封顶；0番到1番由2分变5分。</view>
+      <view wx:if="{{isLuzhou && scoring.ghostTotal}}" class="ghost-explanation"><view class="choice-label">鬼牌代替 · 取最高番的可行组合</view><view wx:for="{{scoring.substitutions}}" wx:key="tile" class="muted">{{item.count}} 张鬼 → {{item.label}}</view><view class="muted">碰杠中的鬼按明牌栏指定的牌面计算；其他代替方式可能同番。</view></view>
+      <view class="muted result-note">单份胡牌分值，未乘付款人数，不含杠结算、包赔、查叫和退税。</view>
+    </view>
+  </view>
+  <view class="muted">更改牌面或选项后请重新计算。</view><button bindtap="about">使用说明与隐私</button>
+</view>
