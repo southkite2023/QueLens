@@ -5,7 +5,7 @@ const regions = [
 ];
 const variants = [
   { id: 'chengdu', region: 'sichuan', name: '成都麻将', caption: '蓉城茶馆 · 血战到底', art: 'chengdu', tone: 'jade', ready: true },
-  { id: 'luzhou', region: 'sichuan', name: '泸州麻将', caption: '酒城白塔 · 江畔牌趣', art: 'luzhou', tone: 'sand' },
+  { id: 'luzhou', region: 'sichuan', name: '泸州麻将', caption: '酒城白塔 · 江畔牌趣', art: 'luzhou', tone: 'sand', ready: true },
   { id: 'leshan', region: 'sichuan', name: '乐山麻将', caption: '大佛临江 · 嘉州风物', art: 'leshan', tone: 'jade' },
   { id: 'neijiang', region: 'sichuan', name: '内江麻将', caption: '甜城书画 · 大千故里', art: 'neijiang', tone: 'rose' },
   { id: 'national', region: 'national', name: '国标麻将', caption: '中国麻将竞赛规则', art: 'national', tone: 'sand' },
@@ -15,6 +15,7 @@ const variants = [
 function getVariant(id) { return variants.find(item => item.id === id); }
 function playUrl(id) {
   const variant = getVariant(id);
+  if(id==='luzhou')return '/pages/luzhou/luzhou?variant=luzhou';
   return (variant && variant.ready ? '/pages/index/index' : '/pages/play/play') + '?variant=' + encodeURIComponent(id);
 }
 module.exports = { regions, variants, getVariant, playUrl };

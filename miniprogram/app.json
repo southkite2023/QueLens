@@ -4,6 +4,7 @@
     "pages/region/region",
     "pages/play/play",
     "pages/index/index",
+    "pages/luzhou/luzhou",
     "pages/about/about"
   ],
   "window": {

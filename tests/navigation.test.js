@@ -30,7 +30,7 @@ test('三个地区入口、四个四川城市与三/四人日麻跳转', () => {
     const count = urls.length;
     const play = load('play', api); play.onLoad({ variant: variant.id });
     if (variant.ready) {
-      assert.equal(playUrl(variant.id), '/pages/index/index?variant=' + variant.id);
+      assert.equal(playUrl(variant.id), (variant.id === 'luzhou' ? '/pages/luzhou/luzhou' : '/pages/index/index') + '?variant=' + variant.id);
       assert.equal(urls[count], playUrl(variant.id));
     } else {
       assert.equal(playUrl(variant.id), '/pages/play/play?variant=' + variant.id);

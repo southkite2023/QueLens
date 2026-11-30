@@ -15,6 +15,6 @@
     <view class="card-copy"><view class="card-tag">{{item.tag}}</view><view class="card-name">{{item.name}}</view><view class="card-caption">{{item.caption}}</view><view class="card-link">探索玩法　↗</view></view>
   </button>
   </view>
-  <view class="footer-note">各地规则陆续收录 · 成都牌型检查已开放</view>
+  <view class="footer-note">各地规则陆续收录 · 成都、泸州录牌算番已开放</view>
   <button class="text-button" bindtap="about">使用说明与隐私</button>
 </view>
